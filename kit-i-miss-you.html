@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>kit, I miss you</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#150c2b;
+    --bg-mid:#241546;
+    --bg-glow:#4b2e83;
+    --accent-lilac:#c9a6ff;
+    --accent-pink:#f0b8ff;
+    --text-main:#f4ecff;
+    --text-muted:#a58fc9;
+    --gold:#e8c97a;
+    --card-bg: rgba(244,236,255,0.06);
+    --card-border: rgba(201,166,255,0.28);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Manrope',sans-serif;
+    color:var(--text-main);
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
+    min-height:100dvh;
+    overflow:hidden;
+    position:relative;
+  }
+  #stars{position:fixed; inset:0; pointer-events:none; z-index:0;}
+  #scene-fade{
+    position:fixed; inset:0; background:var(--bg-deep); opacity:0;
+    pointer-events:none; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #scene-fade-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px;
+    color:var(--text-main); opacity:0; transition:opacity .45s ease;
+    text-align:center; padding:0 24px;
+  }
+  .star{
+    position:absolute; border-radius:50%;
+    background:var(--text-main);
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:.9; transform:scale(1.25);}
+  }
+  .app{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100dvh; padding:28px 20px 32px;
+  }
+  .screen{
+    display:none; width:100%; max-width:420px;
+    flex-direction:column; align-items:center;
+    animation:rise .5s ease both;
+  }
+  .screen.is-active{display:flex;}
+  @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- intro / seal ---------- */
+  #screen-intro{gap:22px; text-align:center;}
+  #screen-password{gap:14px; text-align:center;}
+  .lock-orb{
+    width:90px; height:90px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 42%, rgba(201,166,255,.38), rgba(201,166,255,0) 72%);
+    animation:lockPulse 2.6s ease-in-out infinite; margin-bottom:2px;
+  }
+  .lock-svg{filter:drop-shadow(0 0 10px rgba(201,166,255,.55));}
+  @keyframes lockPulse{
+    0%,100%{transform:scale(1); opacity:.85;}
+    50%{transform:scale(1.08); opacity:1;}
+  }
+  .password-title{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:27px; line-height:1.25;
+    color:var(--text-main); margin:0; padding:0 8px;
+  }
+  .password-title em{color:var(--accent-pink); font-style:italic;}
+  .password-sub{
+    font-size:12.5px; color:var(--text-muted); line-height:1.6; margin:0; padding:0 6px; white-space:nowrap;
+  }
+  .password-row{max-width:280px;}
+  .password-row .choice-input{text-align:center; letter-spacing:.05em;}
+  .password-error{font-size:12px; color:#ff9d9d;}
+  .password-hint{
+    font-size:12px; color:var(--text-muted); padding:0 20px; line-height:1.5;
+    font-style:italic; opacity:.85; max-width:280px;
+  }
+  #screen-transition3{gap:12px; text-align:center; justify-content:center; min-height:40vh;}
+  .bridge-line{
+    display:block; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px;
+    color:var(--text-main); opacity:0; animation:fadeInUp .9s ease forwards; padding:0 10px;
+  }
+  .bridge-line-2{color:var(--accent-lilac); animation-delay:1.1s;}
+  .like-btn{
+    background:none; border:2px solid var(--accent-pink); border-radius:50%;
+    width:56px; height:56px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; margin-top:10px; opacity:0; animation:fadeInUp .8s ease forwards;
+    animation-delay:2.6s; transition:transform .2s ease, background .3s ease;
+  }
+  .like-btn svg{fill:none; stroke:var(--accent-pink); stroke-width:1.6; transition:fill .3s ease, stroke .3s ease;}
+  .like-btn:active{transform:scale(.9);}
+  .like-btn.liked{background:var(--accent-pink); animation:likeBurst .5s ease;}
+  .like-btn.liked svg{fill:#241546; stroke:#241546;}
+  @keyframes likeBurst{0%{transform:scale(1);} 45%{transform:scale(1.3);} 100%{transform:scale(1);}}
+  .fairy-dust{
+    position:fixed; border-radius:50%; pointer-events:none; z-index:60;
+    box-shadow:0 0 6px rgba(255,255,255,.75);
+    animation-name:fairyFly; animation-timing-function:ease-out; animation-fill-mode:forwards;
+  }
+  @keyframes fairyFly{
+    0%{transform:translate(-50%,-50%) scale(1); opacity:1;}
+    100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); opacity:0;}
+  }
+  .shake{animation:shakeErr .4s ease;}
+  @keyframes shakeErr{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-8px);}
+    75%{transform:translateX(8px);}
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--text-muted);
+  }
+  .infinity{
+    font-family:'Cormorant Garamond',serif; font-size:22px; font-style:italic;
+    color:var(--accent-pink); vertical-align:-3px; letter-spacing:normal;
+  }
+  .intro-title{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:30px;
+    line-height:1.25; color:var(--text-main); margin:0; padding:0 8px;
+  }
+  .intro-title em{color:var(--accent-pink); font-style:italic;}
+  .seal-btn{
+    width:132px; height:132px; border-radius:50%; border:none; cursor:pointer;
+    background:radial-gradient(circle at 32% 28%, #ffffff 0%, #f4ecff 22%, var(--accent-lilac) 62%, #a98fe6 100%);
+    box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 2px 6px rgba(255,255,255,.65), inset 0 -8px 14px rgba(90,60,140,.3);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; margin-top:6px;
+    transition:transform .2s ease;
+  }
+  .seal-btn:active{transform:scale(0.94);}
+  .seal-btn svg{
+    width:46px; height:46px;
+    filter:drop-shadow(0 1px 3px rgba(60,34,96,.45)) drop-shadow(0 0 7px rgba(255,255,255,.6));
+  }
+  .seal-hint{font-size:13px; color:var(--text-muted);}
+  .seal-wrap{position:relative; display:inline-flex; align-items:center; justify-content:center;}
+  .seal-sparkle{
+    position:absolute; width:15px; height:15px; fill:var(--text-main);
+    filter:drop-shadow(0 0 4px rgba(201,166,255,.75));
+    animation:sealSparkle 2.6s ease-in-out infinite;
+  }
+  .seal-sparkle.s1{top:-4px; left:10px; animation-delay:0s;}
+  .seal-sparkle.s2{top:18px; right:-10px; width:11px; height:11px; fill:var(--accent-lilac); animation-delay:.65s;}
+  .seal-sparkle.s3{bottom:6px; left:-10px; width:12px; height:12px; animation-delay:1.3s;}
+  .seal-sparkle.s4{bottom:-6px; right:22px; width:13px; height:13px; fill:var(--accent-lilac); animation-delay:1.95s;}
+  @keyframes sealSparkle{
+    0%,100%{opacity:0; transform:scale(.35) rotate(0deg);}
+    50%{opacity:1; transform:scale(1) rotate(20deg);}
+  }
+
+  /* ---------- main screen ---------- */
+  #screen-main{gap:18px;}
+  .moon-wrap{
+    width:64px; height:64px; border-radius:50%; overflow:hidden; position:relative;
+    background:#241a3d; box-shadow:0 0 24px rgba(201,166,255,.35);
+  }
+  .moon{
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #ffffff 0%, #f4ecff 30%, var(--accent-lilac) 72%, #a98fe6 100%);
+  }
+  .moon-shadow{
+    position:absolute; inset:0; border-radius:50%;
+    background:#1a1130;
+    transform:translateX(0%);
+    transition:transform .5s cubic-bezier(.65,0,.35,1);
+  }
+  .counter{
+    font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.06em;
+    color:var(--text-muted);
+  }
+  .counter b{color:var(--accent-lilac); font-weight:500;}
+  .reason-card{
+    width:100%; min-height:180px; border-radius:22px;
+    background:var(--card-bg); border:1px solid var(--card-border);
+    backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:30px 26px; position:relative;
+  }
+  .reason-card::before{
+    content:"❝"; position:absolute; top:10px; left:16px;
+    font-family:'Cormorant Garamond',serif; font-size:34px; color:var(--accent-lilac); opacity:.35;
+  }
+  #reason-text{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500;
+    font-size:21px; line-height:1.5; color:var(--text-main); margin:0;
+  }
+  .lock-icon{font-size:30px; margin-bottom:10px; opacity:.85;}
+  .lock-date{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent-lilac);
+    margin-top:6px; letter-spacing:.04em;
+  }
+  .spoiler{
+    background:var(--text-muted); color:transparent; border-radius:5px;
+    padding:0 3px; cursor:pointer; transition:background .25s, color .25s; user-select:none;
+  }
+  .spoiler.revealed{background:transparent; color:inherit;}
+  .nav-row{display:flex; gap:12px; width:100%;}
+  .nav-btn{
+    flex:1; padding:14px 10px; border-radius:14px; border:1px solid var(--card-border);
+    background:rgba(244,236,255,0.05); color:var(--text-main);
+    font-family:'Manrope',sans-serif; font-size:14px; font-weight:600; cursor:pointer;
+    transition:opacity .2s, transform .15s;
+  }
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn.primary{
+    background:linear-gradient(135deg, var(--accent-lilac), var(--accent-pink));
+    color:#241546; border:none;
+  }
+  .nav-btn:disabled{opacity:.3; pointer-events:none;}
+  .swipe-hint{font-size:11px; color:var(--text-muted); letter-spacing:.02em;}
+  .skip-btn{
+    background:none; border:none; color:var(--text-muted); font-size:11px; letter-spacing:.05em;
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer; margin-top:8px;
+    font-family:'JetBrains Mono',monospace; opacity:.75;
+  }
+
+  /* ---------- final screen ---------- */
+  #screen-final{gap:18px; text-align:center;}
+  .heart{
+    font-size:44px; color:var(--accent-pink);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.12);}}
+  .final-title{
+    font-family:'Cormorant Garamond',serif; font-weight:600; font-size:26px; margin:0;
+  }
+  .final-text{font-size:14px; color:var(--text-muted); line-height:1.6; margin:0; padding:0 10px;}
+  .stats-row{display:flex; width:100%; gap:8px;}
+  .stat{
+    flex:1; border:1px solid var(--card-border); border-radius:14px; padding:12px 6px;
+    background:var(--card-bg); text-align:center;
+  }
+  .stat b{display:block; font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--accent-lilac); font-weight:600;}
+  .stat span{font-size:10px; color:var(--text-muted); letter-spacing:.04em;}
+  .chat-mock{
+    width:100%; display:flex; flex-direction:column; gap:6px; margin-top:2px;
+  }
+  .msg{
+    max-width:82%; padding:9px 13px; border-radius:14px; font-size:12.5px; line-height:1.4; text-align:left;
+  }
+  .msg-out{
+    align-self:flex-start; background:linear-gradient(135deg, var(--accent-lilac), var(--accent-pink)); color:#241546;
+    border-bottom-left-radius:4px;
+  }
+  .msg-in{
+    align-self:flex-end; background:rgba(244,236,255,0.08); color:var(--text-main);
+    border-bottom-right-radius:4px;
+  }
+  .msg-photo{padding:5px;}
+  .msg-photo img{display:block; width:100%; max-width:150px; border-radius:10px; object-fit:cover;}
+  .chat-caption{font-size:10px; color:var(--text-muted); letter-spacing:.06em; margin-top:2px;}
+  .typing-dots{display:inline-flex; gap:4px; padding:2px 4px;}
+  .typing-dots span{
+    width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.55;
+    animation:typingBounce 1.3s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2){animation-delay:.18s;}
+  .typing-dots span:nth-child(3){animation-delay:.36s;}
+  @keyframes typingBounce{
+    0%,80%,100%{transform:translateY(0); opacity:.45;}
+    40%{transform:translateY(-3px); opacity:.95;}
+  }
+  .msg.msg-appear{animation:msgIn .5s cubic-bezier(.22,.61,.36,1) both;}
+  @keyframes msgIn{from{opacity:0; transform:translateY(3px) scale(.985);} to{opacity:1; transform:translateY(0) scale(1);}}
+  .chat-divider{
+    align-self:center; font-family:'JetBrains Mono',monospace; font-size:13px;
+    letter-spacing:.3em; color:var(--text-muted); padding:4px 0;
+  }
+
+  /* ---------- time-skip transitions ---------- */
+  #screen-transition1, #screen-transition2{gap:14px; text-align:center; justify-content:center; min-height:40vh;}
+  .time-card{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--text-main); opacity:0; animation:fadeInUp .8s ease forwards;
+  }
+  .time-date{
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:28px; color:var(--accent-lilac);
+    opacity:0; animation:fadeInUp .8s ease forwards; animation-delay:1s;
+  }
+  @keyframes fadeInUp{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+  .plane-wrap{
+    width:100%; height:260px; position:relative; overflow:visible;
+  }
+  .plane-btn{
+    background:none; border:none; cursor:pointer; line-height:1; padding:0;
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:2; display:inline-block;
+  }
+  .plane-btn:active{transform:translate(-50%,-50%) scale(.9);}
+  .plane-icon{
+    display:block; filter:drop-shadow(0 0 6px rgba(201,166,255,.5));
+  }
+  .plane-icon .plane-body{fill:var(--accent-lilac);}
+  .plane-icon .plane-fold{fill:none; stroke:var(--bg-mid); stroke-width:.8; stroke-linecap:round; opacity:.55;}
+  .city-label{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.03em;
+    color:var(--accent-lilac); opacity:0; transition:opacity .5s ease; white-space:nowrap;
+  }
+  .city-label.lit{opacity:1;}
+  .plane-hint{font-size:12px; color:var(--text-muted);}
+
+  /* ---------- second chat screen ---------- */
+  #screen-chat2{gap:16px;}
+  #chat-mock-2{max-height:60vh; overflow-y:auto; scroll-behavior:smooth; padding-right:2px;}
+
+  /* ---------- twist chat screen ---------- */
+  #screen-twist{gap:16px;}
+  #chat-mock-twist{max-height:64vh; overflow-y:auto; scroll-behavior:smooth; padding-right:2px;}
+  .spoiler-sparkle{
+    position:relative; display:inline-block; cursor:pointer; border-radius:8px; padding:1px 8px;
+    background:linear-gradient(120deg, #cbb4ff, #ffe3f6, #ffe9b0, #cbb4ff);
+    background-size:300% 100%; color:transparent; user-select:none;
+    animation:sparkleShift 3.2s linear infinite;
+  }
+  .spoiler-sparkle::after{
+    content:"✨"; position:absolute; right:-4px; top:-9px; font-size:11px;
+    animation:sparkleTwinkle 1.6s ease-in-out infinite;
+  }
+  .spoiler-sparkle.revealed{
+    color:inherit; background:none; animation:none; padding:0;
+  }
+  .spoiler-sparkle.revealed::after{content:none;}
+  @keyframes sparkleShift{0%{background-position:0% 50%;} 100%{background-position:300% 50%;}}
+  @keyframes sparkleTwinkle{0%,100%{opacity:.4; transform:scale(.85);} 50%{opacity:1; transform:scale(1.15);}}
+
+  /* ---------- chat recreation / decline ---------- */
+  #screen-chat, #screen-decline{gap:16px; text-align:center;}
+  .chat-choices{
+    width:100%; display:flex; flex-direction:column; gap:10px; margin-top:4px;
+    opacity:0; pointer-events:none; transition:opacity .4s ease;
+  }
+  .chat-choices.ready{opacity:1; pointer-events:auto;}
+  .choice-btn{
+    width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--card-border);
+    background:rgba(244,236,255,0.05); color:var(--text-main);
+    font-family:'Manrope',sans-serif; font-size:13.5px; text-align:left; cursor:pointer;
+  }
+  .choice-btn:active{transform:scale(.98);}
+  .choice-input-row{display:flex; gap:8px;}
+  .choice-input{
+    flex:1; padding:12px 14px; border-radius:14px; border:1px solid var(--card-border);
+    background:rgba(244,236,255,0.05); color:var(--text-main);
+    font-family:'Manrope',sans-serif; font-size:13.5px; outline:none;
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .choice-input:focus{border-color:var(--accent-lilac); box-shadow:0 0 0 3px rgba(201,166,255,.16);}
+  .choice-input::placeholder{color:var(--text-muted);}
+  .choice-send{
+    width:46px; border-radius:14px; border:none; flex-shrink:0;
+    background:linear-gradient(135deg, var(--accent-lilac), var(--accent-pink));
+    color:#241546; font-size:16px; cursor:pointer;
+  }
+  .choice-send:active{transform:scale(.94);}
+  .choice-attach{
+    width:46px; border-radius:14px; border:1px solid var(--card-border); flex-shrink:0;
+    background:rgba(244,236,255,0.05); color:var(--text-main); font-size:16px; cursor:pointer;
+  }
+  .choice-attach:active{transform:scale(.94);}
+  .photo-preview{
+    display:flex; align-items:center; gap:8px; margin-top:8px;
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px;
+    padding:6px 10px; font-size:12px; color:var(--text-muted);
+  }
+  .photo-preview img{width:32px; height:32px; border-radius:8px; object-fit:cover;}
+  .photo-preview span{flex:1; text-align:left;}
+  #photo-remove{
+    border:none; background:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:2px 4px;
+  }
+  .reason-main{display:block;}
+  .reason-sub{
+    display:block; margin-top:10px; font-family:'Manrope',sans-serif; font-style:normal;
+    font-weight:400; font-size:13.5px; color:var(--text-muted); line-height:1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .star, .heart, .lock-orb, .spoiler-sparkle, .spoiler-sparkle::after, .seal-sparkle{animation:none !important; opacity:.8;}
+    .screen{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="scene-fade"><span id="scene-fade-text"></span></div>
+
+<div class="app">
+
+  <section id="screen-password" class="screen is-active">
+    <div class="lock-orb">
+      <svg viewBox="0 0 48 48" width="50" height="50" class="lock-svg">
+        <defs>
+          <linearGradient id="lockGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fdf3d8"/>
+            <stop offset="100%" stop-color="#c9a6ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M17 22V15a7 7 0 0 1 14 0v7" fill="none" stroke="url(#lockGrad)" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="12" y="22" width="24" height="20" rx="6" fill="url(#lockGrad)"/>
+        <circle cx="24" cy="30" r="2.4" fill="#1a1130"/>
+        <rect x="22.7" y="31.2" width="2.6" height="6" rx="1.2" fill="#1a1130"/>
+      </svg>
+    </div>
+    <span class="eyebrow">приватно</span>
+    <h1 class="password-title">Только для<br><em>котёночка сладенького</em></h1>
+    <p class="password-sub">Введи слово, которое знаешь только ты.</p>
+    <div class="choice-input-row password-row">
+      <input type="text" id="password-input" class="choice-input" placeholder="пароль" autocomplete="off">
+      <button class="choice-send" id="password-send" aria-label="Войти">➤</button>
+    </div>
+    <span class="password-error" id="password-error" style="display:none;">не то… попробуй ещё раз 🥲</span>
+    <span class="password-hint">✦ подсказка: так ты назвала меня при нашей первой встрече в Минске</span>
+  </section>
+
+  <section id="screen-chat" class="screen">
+    <span class="eyebrow">10.04.2023</span>
+    <div class="chat-mock" id="chat-mock-intro"></div>
+    <div class="chat-choices" id="chat-choices">
+      <button class="choice-btn" id="choice-decline">А, да? Я пожалуй откажусь.</button>
+      <div class="choice-input-row">
+        <button class="choice-attach" id="choice-attach" aria-label="Прикрепить фото" type="button">📎</button>
+        <input type="text" id="her-reply" class="choice-input" placeholder="Напиши свой вариант ответа" maxlength="80">
+        <button class="choice-send" id="choice-send" aria-label="Отправить">➤</button>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" style="display:none;">
+      <div class="photo-preview" id="photo-preview" style="display:none;">
+        <img id="photo-thumb" alt="">
+        <span>фото прикреплено</span>
+        <button id="photo-remove" aria-label="Убрать фото" type="button">✕</button>
+      </div>
+    </div>
+    <button class="skip-btn" id="skip-dialogs-btn" style="display:none;" type="button">пропустить диалоги ›</button>
+  </section>
+
+  <section id="screen-decline" class="screen">
+    <div class="heart" style="animation:none; opacity:.6;">🥲</div>
+    <p class="final-text">Ладно, подожду… Но если ты передумаешь и решишься дать мне шанс, я буду ждать твоего ответа</p>
+    <button class="nav-btn primary" id="decline-retry-btn">хорошо, давай ещё раз</button>
+  </section>
+
+  <section id="screen-transition1" class="screen">
+    <span class="time-card">FIFTEEN MONTHS LATER…</span>
+    <span class="time-date">27.07.2024</span>
+  </section>
+
+  <section id="screen-chat2" class="screen">
+    <div class="chat-mock" id="chat-mock-2"></div>
+  </section>
+
+  <section id="screen-transition2" class="screen">
+    <span class="time-card">MEANWHILE…</span>
+    <div class="plane-wrap" id="plane-wrap">
+      <button class="plane-btn" id="plane-btn" aria-label="Запустить самолётик">
+        <svg class="plane-icon" viewBox="0 0 24 24" width="38" height="38">
+          <path class="plane-body" d="M22 12 L3 3 L12 10 L3 21 Z"/>
+          <path class="plane-fold" d="M22 12 L12 10"/>
+        </svg>
+      </button>
+      <span class="city-label" id="city-minsk">Минск</span>
+      <span class="city-label" id="city-chisinau">Кишинёв</span>
+      <span class="city-label" id="city-yerevan">Ереван</span>
+    </div>
+    <span class="plane-hint">запусти самолётик</span>
+  </section>
+
+  <section id="screen-transition3" class="screen">
+    <span class="bridge-line">Раз обнять сейчас не получится —</span>
+    <span class="bridge-line bridge-line-2">вот что я хочу сказать словами.</span>
+    <button class="like-btn" id="bridge-like-btn" aria-label="Нравится">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </button>
+  </section>
+
+  <section id="screen-intro" class="screen">
+    <span class="eyebrow">27.07.2024 — <span class="infinity">∞</span></span>
+    <h1 class="intro-title" id="intro-title">Причины<br><em>скучать</em> по тебе</h1>
+    <div class="seal-wrap">
+      <svg class="seal-sparkle s1" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z"/></svg>
+      <svg class="seal-sparkle s2" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z"/></svg>
+      <svg class="seal-sparkle s3" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z"/></svg>
+      <svg class="seal-sparkle s4" viewBox="0 0 24 24"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z"/></svg>
+      <button class="seal-btn" id="seal-btn" aria-label="Открыть письмо">
+        <svg viewBox="0 0 24 24">
+          <defs>
+            <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#f0b8ff"/>
+              <stop offset="100%" stop-color="#c9a6ff"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#heartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
+    </div>
+    <span class="seal-hint">нажми на печать, чтобы открыть</span>
+  </section>
+
+  <section id="screen-main" class="screen">
+    <div class="moon-wrap" aria-hidden="true">
+      <div class="moon"></div>
+      <div class="moon-shadow" id="moon-shadow"></div>
+    </div>
+    <div class="counter">причина <b id="idx-current">01</b></div>
+
+    <div class="reason-card" id="card">
+      <p id="reason-text"></p>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" aria-label="Предыдущая причина">‹ назад</button>
+      <button class="nav-btn primary" id="next-btn" aria-label="Следующая причина">дальше ›</button>
+    </div>
+    <span class="swipe-hint">можно свайпать карточку в сторону</span>
+  </section>
+
+  <section id="screen-twist" class="screen">
+    <div class="chat-mock" id="chat-mock-twist"></div>
+    <div class="chat-choices" id="twist-action">
+      <div class="choice-input-row">
+        <input type="text" id="twist-input" class="choice-input" placeholder="напиши что-нибудь…" maxlength="120">
+        <button class="choice-send" id="twist-send" aria-label="Отправить">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-final" class="screen">
+    <div class="heart">♥</div>
+    <h2 class="final-title">Пока это всё, что я успел.</h2>
+    <p class="final-text">Это было домашнее задание с нашей последней встречи в Ереване. Прости, что с опозданием на 3 месяца — зато по любви.</p>
+    <div class="stats-row">
+      <div class="stat"><b>2</b><span>ГОДА</span></div>
+      <div class="stat"><b>3</b><span>ГОРОДА</span></div>
+      <div class="stat"><b>3 / 24</b><span>МЕС. РЯДОМ</span></div>
+    </div>
+    <div class="chat-mock" id="chat-mock-final" aria-hidden="true"></div>
+    <span class="chat-caption">10.04.2023 — так всё началось</span>
+    <div class="nav-row">
+      <button class="nav-btn" id="restart-btn">начать сначала</button>
+      <button class="nav-btn primary" id="close-btn">готово</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ---------- Telegram WebApp integration (safe if not inside Telegram) ----------
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor('#150c2b'); } catch(e){}
+    try { tg.setBackgroundColor('#150c2b'); } catch(e){}
+    try { tg.enableClosingConfirmation(); } catch(e){}
+  }
+  function haptic(style){
+    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred(style || 'light'); } catch(e){} }
+  }
+
+  // ---------- background stars ----------
+  const starsWrap = document.getElementById('stars');
+  const STAR_COUNT = 46;
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    starsWrap.appendChild(s);
+  }
+
+  // ---------- animated chat playback (typing… then message) ----------
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function scrollToBottom(container){
+    container.scrollTo({ top: container.scrollHeight, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+  }
+  function readDelay(text){
+    if (REDUCED_MOTION) return 50;
+    const plain = String(text).replace(/<[^>]+>/g, ' ');
+    return Math.min(3400, 1100 + plain.length * 45);
+  }
+  function playChat(container, messages, onDone, onAction){
+    if (!container) { if (onDone) onDone(); return; }
+    container.innerHTML = '';
+    let i = 0;
+    function step(){
+      if (i >= messages.length) { if (onDone) onDone(); return; }
+      const m = messages[i];
+      if (m.type === 'divider') {
+        const div = document.createElement('div');
+        div.className = 'chat-divider msg-appear';
+        div.textContent = m.text || '•••';
+        container.appendChild(div);
+        scrollToBottom(container);
+        i++;
+        setTimeout(step, REDUCED_MOTION ? 60 : 2000);
+        return;
+      }
+      if (m.type === 'pause') {
+        i++;
+        setTimeout(step, REDUCED_MOTION ? 80 : m.ms);
+        return;
+      }
+      if (m.type === 'action') {
+        i++;
+        if (onAction) onAction(() => step(), m.timeoutMs || null);
+        return;
+      }
+      const side = m.sender === 'out' ? 'msg-out' : 'msg-in';
+      const typing = document.createElement('div');
+      typing.className = `msg ${side} msg-appear`;
+      typing.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+      container.appendChild(typing);
+      scrollToBottom(container);
+      const typeDelay = REDUCED_MOTION ? 60 : 900 + Math.random() * 600;
+      setTimeout(() => {
+        typing.remove();
+        const bubble = document.createElement('div');
+        bubble.className = `msg ${side} msg-appear`;
+        bubble.innerHTML = m.spoilerWhole
+          ? `<span class="spoiler-sparkle" onclick="this.classList.toggle('revealed')">${m.text}</span>`
+          : m.text;
+        container.appendChild(bubble);
+        scrollToBottom(container);
+        i++;
+        setTimeout(step, readDelay(m.text));
+      }, typeDelay);
+    }
+    step();
+  }
+
+
+  // ---------- 37 reasons (curated by him) ----------
+  const reasons = [
+    "Скучаю по тому вечеру, когда всё только началось и это навсегда изменило мою жизнь.",
+    "Скучаю по нашим объятиям.|Они длились минуты, а хотелось, чтобы никогда не заканчивались.",
+    "Скучаю по ожиданию каждой нашей встречи.|Наверное, именно ожидание делало каждую минуту рядом ещё ценнее.",
+    "Скучаю по твоему ворчанию перед дорогой.|Каждый раз… чемоданы, сборы превращались в маленькие истерики. Ты злилась, переживала и говорила, что всё не так, а я каждый раз думал только об одном: «Главное, что через несколько часов мы будем вместе».",
+    "Скучаю по твоему голосу.|Даже несколько слов от тебя делают день теплее.",
+    "Скучаю по твоему неизменному «ещё 15 минуточек».|Хотя обычно этих «15 минут» было гораздо больше.",
+    "Скучаю по тому, как приносил тебе горячий чай, пока ты просыпалась.",
+    "Скучаю, как ты брала меня за руку на прогулках — они всегда знали, что нужно делать 👉🏻👈🏻",
+    "Скучаю, как будил тебя утром, а ты просила «ещё 15 минуточек» — а потом ещё, и ещё…",
+    "Скучаю по твоей поддержке. Рядом с тобой я перестаю бояться быть неидеальным — и при этом хочется становиться лучше.",
+    "Возможно, будет неожиданным, но сейчас я даже скучаю по нашим спорам.",
+    "Скучаю, как ты целовала меня в людных местах, хоть я и стеснялся…",
+    "Скучаю, как мы сидели в тишине, а внутри был уют и тепло.",
+    "Ты веришь в меня даже тогда, когда я сам не верю.",
+    "Скучаю по твоему запаху…",
+    "Ты рассказываешь сны так подробно, будто это документальный фильм §ужасов§.",
+    "Скучаю, как ты клала подушку между нами по ночам, а утром обижалась, что я не обнимал тебя во сне.",
+    "Скучаю, как ты обижаешься на погоду, если она портит наши планы.",
+    "Мне не хватает твоего голоса.",
+    "Ты искренне радуешься моим маленьким победам.",
+    "Скучаю, как мы вместе лепили вареники с картошкой!",
+    "Твои сообщения с кружочками — самые желанные в нашем диалоге.",
+    "Скучаю, как мы вместе готовили шаурму.",
+    "Ты умеешь превращать дождь в повод остаться дома вдвоём.",
+    "Скучаю, как мы ели что-то вкусненькое перед экраном во время фильма — и не важно, какой это был фильм.",
+    "Скучаю по твоему телу, по теплу, которое ничем не заменить.",
+    "Хотелось бы снова покататься с тобой на роликах.",
+    "Ты умеешь замечать, когда мне плохо, раньше меня самого.",
+    "Скучаю по Минску, Кишинёву и Еревану — по местам, где мы были настоящими, с живыми эмоциями, а не в мобилке…",
+    "Мне не хватает твоих смешных подписей под подарками, которые я обменял… :(",
+    "Скучаю по каждому дню, что мы были рядом — но как-то несправедливо мало это было…",
+    "Мне не хватает наших долгих, умирающих прогулок без цели.",
+    "Скучаю по тому чувству уюта, которое ты умеешь создавать вообще из ничего.",
+    "Скучаю, как ты расхаживала по квартире почти без одежды — просто потому что дома тебе так спокойно.",
+    "Скучаю по моментам, когда ты злилась, если готовка не получалась так, как ты хотела — это было очень мило 👉🏻👈🏻",
+    "Скучаю по тебе по-настоящему, каждой клеткой, а не только словами."
+  ];
+
+  // ---------- state ----------
+  const total = reasons.length;
+  let idx = 0;
+  let locked = false;
+
+  // Day-based unlock: 3 reasons from day one, +1 per calendar day after.
+  // Anchor is the anniversary itself — 27.07.2026.
+  const ANCHOR = new Date(2026, 6, 27);
+  function daysBetween(a, b){
+    const ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.floor((ub - ua) / 86400000);
+  }
+  const daysSinceAnchor = daysBetween(ANCHOR, new Date());
+  const unlockedCount = Math.min(total, Math.max(3, 3 + daysSinceAnchor));
+
+  function nextUnlockDate(){
+    const daysElapsed = unlockedCount - 3;
+    const d = new Date(ANCHOR);
+    d.setDate(d.getDate() + daysElapsed + 1);
+    return d;
+  }
+  function formatDate(d){
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  }
+  document.title = 'kit, I miss you';
+
+  const screenPassword = document.getElementById('screen-password');
+  const screenChat = document.getElementById('screen-chat');
+  const screenDecline = document.getElementById('screen-decline');
+  const screenTransition1 = document.getElementById('screen-transition1');
+  const screenChat2 = document.getElementById('screen-chat2');
+  const screenTransition2 = document.getElementById('screen-transition2');
+  const screenTransition3 = document.getElementById('screen-transition3');
+  const screenIntro = document.getElementById('screen-intro');
+  const screenMain = document.getElementById('screen-main');
+  const screenTwist = document.getElementById('screen-twist');
+  const screenFinal = document.getElementById('screen-final');
+  const reasonText = document.getElementById('reason-text');
+  const idxCurrent = document.getElementById('idx-current');
+  const moonShadow = document.getElementById('moon-shadow');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const card = document.getElementById('card');
+  const ALL_SCREENS = [screenPassword, screenChat, screenDecline, screenTransition1, screenChat2, screenTransition2, screenTransition3, screenIntro, screenMain, screenTwist, screenFinal];
+
+  function showScreen(el){
+    ALL_SCREENS.forEach(s => s.classList.remove('is-active'));
+    el.classList.add('is-active');
+  }
+
+  function render(){
+    if (locked) {
+      reasonText.innerHTML = `<span class="lock-icon">🔒</span><br>Причина №${unlockedCount + 1} откроется<span class="lock-date"><br>${formatDate(nextUnlockDate())}</span>`;
+    } else {
+      const text = reasons[idx];
+      if (text.includes('|')) {
+        const [main, sub] = text.split('|');
+        reasonText.innerHTML = `<span class="reason-main">${main}</span><span class="reason-sub">${sub}</span>`;
+      } else if (text.includes('§')) {
+        reasonText.innerHTML = text.replace(/§([^§]+)§/g, '<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>');
+      } else {
+        reasonText.textContent = text;
+      }
+    }
+    const displayIdx = locked ? unlockedCount : idx;
+    idxCurrent.textContent = String(displayIdx + 1).padStart(2, '0');
+    const progress = displayIdx / (total - 1);
+    moonShadow.style.transform = `translateX(${progress * 100}%)`;
+    prevBtn.disabled = idx === 0 && !locked;
+    if (locked) nextBtn.textContent = '🔒 позже';
+    else nextBtn.textContent = (idx === total - 1 && unlockedCount >= total) ? 'к письму ›' : 'дальше ›';
+    nextBtn.disabled = locked;
+  }
+
+  let finalChatPlayed = false;
+  function openFinalScreen(){
+    showScreen(screenFinal);
+    if (!finalChatPlayed) {
+      finalChatPlayed = true;
+      playChat(document.getElementById('chat-mock-final'), [
+        { sender: 'out', text: 'Привет, я от Даши<br>На счёт png' },
+        { sender: 'in', text: 'Добрый вечер, да, какие ты хотел?' }
+      ]);
+    }
+  }
+
+  // ---------- twist quest: shown once, the first time she hits the day-1 wall ----------
+  const TWIST_MESSAGES = [
+    { sender: 'out', text: 'Знаю, ты ждала все 99 сразу… 😏' },
+    { type: 'action' },
+    { sender: 'out', text: 'Хотелось сделать что-то особенное и чтобы это радовало тебя каждый день' },
+    { sender: 'out', text: 'Поэтому остальные 96 причин будут открываться в следующие дни.' },
+    { sender: 'out', text: 'Возможно придётся выполнять задания, но это не точно 🫦', spoilerWhole: true },
+    { type: 'action' },
+    { sender: 'out', text: 'И ещё…' },
+    { type: 'action', timeoutMs: 15000 },
+    { sender: 'out', text: 'извини, что я опоздал с этим и тебе пришлось ждать три месяца…' },
+    { sender: 'out', text: 'Но…' },
+    { sender: 'out', text: 'надеюсь тебе понравится этот квест 💜' }
+  ];
+
+  const twistAction = document.getElementById('twist-action');
+  const twistInput = document.getElementById('twist-input');
+  const twistSend = document.getElementById('twist-send');
+  let twistResume = null;
+  twistSend.disabled = true;
+  twistInput.addEventListener('input', () => {
+    twistSend.disabled = twistInput.value.trim().length === 0;
+  });
+  function submitTwistAction(){
+    if (twistSend.disabled || !twistResume) return;
+    const text = twistInput.value.trim();
+    appendHerMessage(document.getElementById('chat-mock-twist'), text, null);
+    notifyHim(text, null);
+    twistAction.classList.remove('ready');
+    twistInput.value = '';
+    twistSend.disabled = true;
+    const resume = twistResume;
+    twistResume = null;
+    setTimeout(resume, 500);
+  }
+  twistSend.addEventListener('click', submitTwistAction);
+  twistInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitTwistAction(); });
+
+  function finishTwist(){
+    setTimeout(() => {
+      fadeToBlack(REDUCED_MOTION ? 100 : 1200, () => {
+        locked = true;
+        render();
+        showScreen(screenMain);
+      }, 'всё только начинается');
+    }, REDUCED_MOTION ? 100 : 2000);
+  }
+  function startTwist(){
+    showScreen(screenTwist);
+    playChat(document.getElementById('chat-mock-twist'), TWIST_MESSAGES, finishTwist, (resume, timeoutMs) => {
+      twistResume = resume;
+      twistAction.classList.add('ready');
+      setTimeout(() => twistInput.focus(), REDUCED_MOTION ? 0 : 300);
+      if (timeoutMs) {
+        setTimeout(() => {
+          if (twistResume === resume) {
+            twistAction.classList.remove('ready');
+            twistResume = null;
+            resume();
+          }
+        }, REDUCED_MOTION ? 80 : timeoutMs);
+      }
+    });
+  }
+  let twistSeen = false;
+
+  function goNext(){
+    if (locked) return;
+    if (idx < unlockedCount - 1) { idx++; render(); haptic('light'); }
+    else if (unlockedCount < total) {
+      if (unlockedCount === 3 && !twistSeen) { twistSeen = true; startTwist(); haptic('medium'); }
+      else { locked = true; render(); haptic('medium'); }
+    }
+    else if (idx === total - 1) { openFinalScreen(); haptic('medium'); }
+  }
+  function goPrev(){
+    if (locked) { locked = false; render(); haptic('light'); return; }
+    if (idx > 0) { idx--; render(); haptic('light'); }
+  }
+
+  document.getElementById('choice-decline').addEventListener('click', () => {
+    showScreen(screenDecline);
+    haptic('medium');
+  });
+  document.getElementById('decline-retry-btn').addEventListener('click', () => {
+    document.getElementById('her-reply').value = '';
+    showScreen(screenChat);
+    haptic('light');
+  });
+
+  // ---------- photo attach + preview ----------
+  const photoInput = document.getElementById('photo-input');
+  const photoPreview = document.getElementById('photo-preview');
+  const photoThumb = document.getElementById('photo-thumb');
+  let attachedPhotoFile = null;
+
+  document.getElementById('choice-attach').addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    attachedPhotoFile = file;
+    const reader = new FileReader();
+    reader.onload = () => { photoThumb.src = reader.result; photoPreview.style.display = 'flex'; };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('photo-remove').addEventListener('click', () => {
+    attachedPhotoFile = null;
+    photoInput.value = '';
+    photoPreview.style.display = 'none';
+  });
+
+  // ---------- forward her reply to him ----------
+  // Fill these in to actually receive her reply — see the setup notes.
+  // Uses fetch() (not Telegram.WebApp.sendData), because sendData closes
+  // the mini app immediately, which would cut the experience short here.
+  const NOTIFY_BOT_TOKEN = '';
+  const NOTIFY_CHAT_ID = '';
+
+  async function notifyHim(text, photoFile){
+    if (!NOTIFY_BOT_TOKEN || !NOTIFY_CHAT_ID) return;
+    try {
+      if (photoFile) {
+        const form = new FormData();
+        form.append('chat_id', NOTIFY_CHAT_ID);
+        form.append('caption', text ? `Она ответила: ${text}` : 'Она прикрепила фото в ответ 💜');
+        form.append('photo', photoFile);
+        await fetch(`https://api.telegram.org/bot${NOTIFY_BOT_TOKEN}/sendPhoto`, { method: 'POST', body: form });
+      } else if (text) {
+        await fetch(`https://api.telegram.org/bot${NOTIFY_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: NOTIFY_CHAT_ID, text: `Она ответила: ${text}` })
+        });
+      }
+    } catch (e) { /* fail quietly — never block her experience */ }
+  }
+
+  const CHAT2_MESSAGES = [
+    { sender: 'out', text: 'Мась' },
+    { sender: 'out', text: 'Вы спать будете?' },
+    { sender: 'in', text: 'Надо, да!' },
+    { sender: 'in', text: 'А вместо этого умирает от неловкостей!' },
+    { sender: 'out', text: 'У Вас щечки не болят?' },
+    { sender: 'out', text: 'Так часто улыбаетесь' },
+    { sender: 'in', text: 'На самом деле, уже есть такое!' },
+    { sender: 'out', text: 'Ути сладкий!' },
+    { sender: 'in', text: 'Все!' },
+    { sender: 'out', text: 'Устала улыбаться? 😹' },
+    { sender: 'in', text: 'Нет!' },
+    { sender: 'in', text: 'Чувствует себя неловко от того, что Ваши сообщения вызывают улыбку!' },
+    { type: 'divider' },
+    { sender: 'in', text: 'Я не знаю.' },
+    { sender: 'in', text: 'Мне кажется, что это какой-то пранк.' },
+    { sender: 'in', text: 'И в скором времени должно попустить и Вас, и меня.' },
+    { sender: 'out', text: 'Может не надо?' },
+    { sender: 'in', text: 'Ну, а как…' },
+    { sender: 'out', text: 'через города и океаны?' }
+  ];
+
+  function appendHerMessage(container, text, photoUrl){
+    if (!container) return;
+    if (text) {
+      const bubble = document.createElement('div');
+      bubble.className = 'msg msg-in msg-appear';
+      bubble.textContent = text;
+      container.appendChild(bubble);
+    }
+    if (photoUrl) {
+      const photoBubble = document.createElement('div');
+      photoBubble.className = 'msg msg-in msg-appear msg-photo';
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = '';
+      photoBubble.appendChild(img);
+      container.appendChild(photoBubble);
+    }
+    scrollToBottom(container);
+  }
+
+  function fadeToBlack(durationMs, callback, text){
+    const fade = document.getElementById('scene-fade');
+    const textEl = document.getElementById('scene-fade-text');
+    fade.style.transition = `opacity ${durationMs}ms ease`;
+    fade.style.opacity = '1';
+    setTimeout(() => {
+      callback();
+      if (text) {
+        textEl.textContent = text;
+        requestAnimationFrame(() => { textEl.style.opacity = '1'; });
+      }
+      const holdMs = text ? (REDUCED_MOTION ? 80 : 2200) : 0;
+      setTimeout(() => {
+        if (text) textEl.style.opacity = '0';
+        setTimeout(() => {
+          fade.style.transition = `opacity ${durationMs}ms ease`;
+          fade.style.opacity = '0';
+          if (text) setTimeout(() => { textEl.textContent = ''; }, durationMs);
+        }, text ? (REDUCED_MOTION ? 30 : 450) : 0);
+      }, holdMs);
+    }, durationMs);
+  }
+
+  function sendHerReply(){
+    const text = document.getElementById('her-reply').value.trim();
+    if (!text) return;
+    const photoUrl = attachedPhotoFile ? photoThumb.src : null;
+    appendHerMessage(document.getElementById('chat-mock-intro'), text, photoUrl);
+    notifyHim(text, attachedPhotoFile);
+    document.getElementById('chat-choices').classList.remove('ready');
+    haptic('medium');
+    setTimeout(() => {
+      showScreen(screenTransition1);
+      setTimeout(() => {
+        showScreen(screenChat2);
+        playChat(document.getElementById('chat-mock-2'), CHAT2_MESSAGES, () => {
+          setTimeout(() => {
+            fadeToBlack(REDUCED_MOTION ? 100 : 1300, () => {
+              resetPlane();
+              showScreen(screenTransition2);
+            });
+          }, REDUCED_MOTION ? 150 : 3200);
+        });
+      }, REDUCED_MOTION ? 200 : 4200);
+    }, REDUCED_MOTION ? 100 : 900);
+  }
+  document.getElementById('choice-send').addEventListener('click', sendHerReply);
+  document.getElementById('her-reply').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendHerReply();
+  });
+
+  // ---------- plane: one continuous nose-forward spiral through Minsk / Chișinău / Yerevan ----------
+  const TOTAL_TURNS = 1.35;  // how many loops the spiral makes — enough to read as a spiral, not a tangle
+  const R0 = 46, R1 = 155;   // starts at a real radius (no fast tiny spin at the centre)
+  const RADIUS_EASE = 1.4;   // >1 = starts tighter, opens up faster toward the end
+  const DRIFT = 210;         // steady upward drift, so it clearly climbs away overall
+  const SPIRAL_MS = REDUCED_MOTION ? 80 : 4200;
+  const ESCAPE_MS = REDUCED_MOTION ? 40 : 900;
+  const PLANE_FACING_OFFSET = 0; // the SVG icon's nose points along 0° by construction — no guessing needed
+  const CITY_S = { 'city-minsk': 0.28, 'city-chisinau': 0.58, 'city-yerevan': 0.85 };
+
+  function spiralPos(s){
+    const theta = s * TOTAL_TURNS * Math.PI * 2;
+    const r = R0 + (R1 - R0) * Math.pow(s, RADIUS_EASE);
+    return { x: Math.cos(theta) * r, y: Math.sin(theta) * r - s * DRIFT };
+  }
+  function spiralBearing(s){
+    const ds = 0.001;
+    const a = spiralPos(Math.max(0, s - ds));
+    const b = spiralPos(Math.min(1, s + ds));
+    return Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
+  }
+
+  // Place each city label exactly where the plane will be when it arrives.
+  Object.entries(CITY_S).forEach(([id, s]) => {
+    const p = spiralPos(s);
+    const el = document.getElementById(id);
+    el.style.left = `calc(50% + ${p.x}px)`;
+    el.style.top = `calc(50% + ${p.y}px)`;
+  });
+
+  const planeBtn = document.getElementById('plane-btn');
+  let planeFlying = false;
+
+  function resetPlane(){
+    planeFlying = false;
+    planeBtn.style.transition = 'none';
+    planeBtn.style.opacity = '1';
+    planeBtn.style.transform = 'translate(-50%,-50%)';
+    document.querySelectorAll('.city-label').forEach(c => c.classList.remove('lit'));
+  }
+
+  function flyPlane(){
+    if (planeFlying) return;
+    planeFlying = true;
+    planeBtn.style.transition = 'none';
+    haptic('medium');
+    const reached = {};
+    const start = performance.now();
+
+    function frame(now){
+      const elapsed = now - start;
+      if (elapsed <= SPIRAL_MS) {
+        const s = elapsed / SPIRAL_MS;
+        const p = spiralPos(s);
+        const bearing = spiralBearing(s);
+        planeBtn.style.transform = `translate(-50%,-50%) translate(${p.x}px,${p.y}px) rotate(${bearing + PLANE_FACING_OFFSET}deg)`;
+        for (const id in CITY_S) {
+          if (!reached[id] && s >= CITY_S[id]) {
+            reached[id] = true;
+            document.getElementById(id).classList.add('lit');
+            haptic('light');
+          }
+        }
+        requestAnimationFrame(frame);
+      } else {
+        const t = Math.min(1, (elapsed - SPIRAL_MS) / ESCAPE_MS);
+        const p1 = spiralPos(1);
+        const bearing1 = spiralBearing(1);
+        const rad = bearing1 * Math.PI / 180;
+        const ex = p1.x + Math.cos(rad) * t * 240;
+        const ey = p1.y + Math.sin(rad) * t * 240;
+        planeBtn.style.transform = `translate(-50%,-50%) translate(${ex}px,${ey}px) rotate(${bearing1 + PLANE_FACING_OFFSET}deg) scale(${1 - t * 0.6})`;
+        planeBtn.style.opacity = String(1 - t);
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          const likeBtn = document.getElementById('bridge-like-btn');
+          likeBtn.classList.remove('liked');
+          showScreen(screenTransition3);
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  planeBtn.addEventListener('click', flyPlane);
+
+  function sparkleBurst(originEl){
+    if (REDUCED_MOTION) return;
+    const rect = originEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const COUNT = 22;
+    for (let i = 0; i < COUNT; i++) {
+      const p = document.createElement('span');
+      p.className = 'fairy-dust';
+      const white = Math.random() < 0.5;
+      p.style.background = white ? '#ffffff' : 'var(--accent-lilac)';
+      const size = 3 + Math.random() * 4;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 36 + Math.random() * 80;
+      p.style.setProperty('--dx', (Math.cos(angle) * dist) + 'px');
+      p.style.setProperty('--dy', (Math.sin(angle) * dist - 24) + 'px');
+      const duration = 700 + Math.random() * 500;
+      p.style.animationDuration = duration + 'ms';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), duration + 50);
+    }
+  }
+
+  document.getElementById('bridge-like-btn').addEventListener('click', function(){
+    if (this.classList.contains('liked')) return;
+    this.classList.add('liked');
+    haptic('medium');
+    sparkleBurst(this);
+    setTimeout(() => { showScreen(screenIntro); }, REDUCED_MOTION ? 100 : 1600);
+  });
+
+  document.getElementById('seal-btn').addEventListener('click', () => {
+    idx = 0; locked = false;
+    showScreen(screenMain);
+    render();
+    haptic('medium');
+  });
+  nextBtn.addEventListener('click', goNext);
+  prevBtn.addEventListener('click', goPrev);
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    idx = 0; locked = false; render(); showScreen(screenMain); haptic('light');
+  });
+  document.getElementById('close-btn').addEventListener('click', () => {
+    if (tg) { tg.close(); } else { showScreen(screenChat); }
+  });
+
+  // swipe support
+  let touchStartX = null;
+  card.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, {passive:true});
+  card.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) { dx < 0 ? goNext() : goPrev(); }
+    touchStartX = null;
+  }, {passive:true});
+
+  render();
+
+  function startIntroChat(){
+    playChat(document.getElementById('chat-mock-intro'), [
+      { sender: 'out', text: 'Привет, я от Даши<br>На счёт png' },
+      { sender: 'in', text: 'Добрый вечер, да, какие ты хотел?' },
+      { sender: 'out', text: 'Хотел бы получить твои фото 🙂' }
+    ], () => {
+      document.getElementById('chat-choices').classList.add('ready');
+    });
+  }
+
+  const APP_PASSWORD = 'микрочелик';
+  const passwordInput = document.getElementById('password-input');
+  const passwordError = document.getElementById('password-error');
+  function checkPassword(){
+    const value = passwordInput.value.trim().toLowerCase();
+    if (value === APP_PASSWORD) {
+      showScreen(screenChat);
+      startIntroChat();
+      haptic('medium');
+    } else {
+      passwordError.style.display = 'block';
+      passwordInput.classList.add('shake');
+      haptic('medium');
+      setTimeout(() => passwordInput.classList.remove('shake'), 400);
+    }
+  }
+  document.getElementById('password-send').addEventListener('click', checkPassword);
+  passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+  passwordInput.addEventListener('input', () => { passwordError.style.display = 'none'; });
+
+  // "skip dialogues" — only useful (and only shown) from the day after the story date
+  const SKIP_UNLOCK_DATE = new Date(2026, 6, 28);
+  const skipBtn = document.getElementById('skip-dialogs-btn');
+  if (new Date() >= SKIP_UNLOCK_DATE) {
+    skipBtn.style.display = 'inline-block';
+    skipBtn.addEventListener('click', () => {
+      showScreen(screenIntro);
+      haptic('light');
+    });
+  }
+
+  // her-reply send button stays disabled until she actually writes something
+  const herReplyInput = document.getElementById('her-reply');
+  const choiceSendBtn = document.getElementById('choice-send');
+  choiceSendBtn.disabled = true;
+  herReplyInput.addEventListener('input', () => {
+    choiceSendBtn.disabled = herReplyInput.value.trim().length === 0;
+  });
+</script>
+</body>
+</html>
